@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             SettingSeeder::class,
             CategorySeeder::class,
+            ProvinceSeeder::class,
         ]);
 
         $demoUsers = [
@@ -27,6 +28,14 @@ class DatabaseSeeder extends Seeder
                 'address' => 'Kantor Pusat WisataKita, Yogyakarta',
                 'password' => 'WisataKita@123',
                 'role' => 'admin',
+            ],
+            [
+                'name' => 'Budi Santoso (Pengelola)',
+                'email' => 'pengelola@wisatakita.id',
+                'phone' => '081233444555',
+                'address' => 'Bandung, Jawa Barat',
+                'password' => 'WisataKita@123',
+                'role' => 'pengelola',
             ],
             [
                 'name' => 'Andi Pratama (Petugas)',

@@ -13,6 +13,7 @@ class Destination extends Model
 {
     protected $fillable = [
         'category_id',
+        'province_id',
         'manager_id',
         'name',
         'slug',
@@ -44,6 +45,11 @@ class Destination extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function province(): BelongsTo
+    {
+        return $this->belongsTo(Province::class);
+    }
+
     public function manager(): BelongsTo
     {
         return $this->belongsTo(User::class, 'manager_id');
@@ -67,6 +73,18 @@ class Destination extends Model
     public function scopeFeatured(Builder $query): Builder
     {
         return $query->where('is_featured', true);
+    }
+
+    public function scopeFilterByProvince(Builder $query, ?string $province): Builder
+    {
+        if (! $province) {
+            return $query;
+        }
+
+        return $query->whereHas('province', function (Builder $provinceQuery) use ($province) {
+            $provinceQuery->where('slug', $province)
+                ->orWhere('name', $province);
+        });
     }
 
     public function bookedQuantityForDate(string $date): int

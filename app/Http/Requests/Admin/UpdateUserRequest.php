@@ -22,7 +22,7 @@ class UpdateUserRequest extends FormRequest
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($userId)],
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:500'],
-            'role' => ['required', Rule::in(['admin', 'pelanggan', 'petugas'])],
+            'role' => ['required', Rule::in(['admin', 'pengelola', 'pelanggan', 'petugas'])],
             'password' => ['nullable', 'confirmed', Password::min(8)->mixedCase()->symbols()],
             'is_active' => ['nullable', 'boolean'],
         ];

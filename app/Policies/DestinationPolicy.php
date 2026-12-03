@@ -9,27 +9,38 @@ class DestinationPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasAnyRole(['admin', 'pengelola']);
     }
 
     public function view(User $user, Destination $destination): bool
     {
-        return $user->hasRole('admin');
+        if ($user->hasRole('admin')) {
+            return true;
+        }
+
+        return $user->hasRole('pengelola') && (int) $destination->manager_id === (int) $user->id;
     }
 
     public function create(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasAnyRole(['admin', 'pengelola']);
     }
 
     public function update(User $user, Destination $destination): bool
     {
-        return $user->hasRole('admin');
+        if ($user->hasRole('admin')) {
+            return true;
+        }
+
+        return $user->hasRole('pengelola') && (int) $destination->manager_id === (int) $user->id;
     }
 
     public function delete(User $user, Destination $destination): bool
     {
-        return $user->hasRole('admin');
+        if ($user->hasRole('admin')) {
+            return true;
+        }
+
+        return $user->hasRole('pengelola') && (int) $destination->manager_id === (int) $user->id;
     }
 }
-

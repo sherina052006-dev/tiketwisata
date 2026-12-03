@@ -8,13 +8,14 @@ class StoreDestinationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('admin') ?? false;
+        return $this->user()?->hasAnyRole(['admin', 'pengelola']) ?? false;
     }
 
     public function rules(): array
     {
         return [
             'category_id' => ['required', 'exists:categories,id'],
+            'province_id' => ['required', 'exists:provinces,id'],
             'name' => ['required', 'string', 'max:150'],
             'location' => ['required', 'string', 'max:150'],
             'address' => ['nullable', 'string', 'max:500'],
@@ -34,6 +35,8 @@ class StoreDestinationRequest extends FormRequest
     {
         return [
             'category_id.required' => 'Kategori wisata wajib dipilih.',
+            'province_id.required' => 'Provinsi wajib dipilih sebelum menyimpan destinasi.',
+            'province_id.exists' => 'Provinsi yang dipilih tidak valid.',
             'name.required' => 'Nama destinasi wajib diisi.',
             'location.required' => 'Lokasi / kota destinasi wajib diisi.',
             'description.required' => 'Deskripsi destinasi wajib diisi.',

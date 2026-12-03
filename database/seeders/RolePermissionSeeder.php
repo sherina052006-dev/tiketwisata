@@ -44,6 +44,13 @@ class RolePermissionSeeder extends Seeder
         $admin = Role::query()->firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         $admin->syncPermissions($permissions);
 
+        $pengelola = Role::query()->firstOrCreate(['name' => 'pengelola', 'guard_name' => 'web']);
+        $pengelola->syncPermissions([
+            'view pengelola dashboard',
+            'manage own destinations',
+            'view own destination bookings',
+        ]);
+
         $petugas = Role::query()->firstOrCreate(['name' => 'petugas', 'guard_name' => 'web']);
         $petugas->syncPermissions([
             'view petugas dashboard',

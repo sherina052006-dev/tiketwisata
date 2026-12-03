@@ -5,9 +5,15 @@
 
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <form action="{{ route('admin.destinations.index') }}" method="GET" class="flex-1 flex gap-2 max-w-xl">
+    <form action="{{ route('admin.destinations.index') }}" method="GET" class="flex-1 flex flex-wrap gap-2 max-w-2xl">
         <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama atau kota..."
-               class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-teal-600 focus:outline-none">
+               class="flex-1 min-w-[180px] rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-teal-600 focus:outline-none">
+        <select name="province_id" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none">
+            <option value="">Semua Provinsi</option>
+            @foreach ($provinces as $p)
+                <option value="{{ $p->id }}" @selected($provinceId == $p->id)>{{ $p->name }}</option>
+            @endforeach
+        </select>
         <select name="category_id" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none">
             <option value="">Semua Kategori</option>
             @foreach ($categories as $c)
@@ -29,6 +35,7 @@
             <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                 <tr>
                     <th class="px-5 py-3.5">Destinasi</th>
+                    <th class="px-5 py-3.5">Provinsi</th>
                     <th class="px-5 py-3.5">Kategori</th>
                     <th class="px-5 py-3.5">Harga</th>
                     <th class="px-5 py-3.5">Kuota</th>
@@ -48,6 +55,7 @@
                                 </div>
                             </div>
                         </td>
+                        <td class="px-5 py-4 text-slate-700">{{ $d->province?->name ?? '-' }}</td>
                         <td class="px-5 py-4 text-slate-700">{{ $d->category->name }}</td>
                         <td class="px-5 py-4 font-bold text-teal-700">{{ $d->formatted_price }}</td>
                         <td class="px-5 py-4 text-slate-700">{{ number_format($d->daily_quota) }}/hari</td>

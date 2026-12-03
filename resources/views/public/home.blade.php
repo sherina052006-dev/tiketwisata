@@ -25,23 +25,32 @@
         </div>
 
         <!-- Search Box -->
-        <form action="{{ route('destinations.index') }}" method="GET" class="mt-8 bg-white rounded-2xl p-3 sm:p-4 shadow-xl max-w-4xl text-slate-900">
+        <form action="{{ route('destinations.index') }}" method="GET" class="mt-8 bg-white rounded-2xl p-3 sm:p-4 shadow-xl max-w-5xl text-slate-900">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <div class="md:col-span-5">
+                <div class="md:col-span-4">
                     <label for="q" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1">Cari Destinasi</label>
-                    <input type="text" id="q" name="q" placeholder="Nama wisata, kota, atau daerah..."
+                    <input type="text" id="q" name="q" value="{{ $search }}" placeholder="Nama wisata, kota, atau daerah..."
                            class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none">
                 </div>
-                <div class="md:col-span-4">
+                <div class="md:col-span-3">
+                    <label for="province" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1">Provinsi</label>
+                    <select id="province" name="province" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none">
+                        <option value="">Semua Provinsi</option>
+                        @foreach ($provinces as $province)
+                            <option value="{{ $province->slug }}" @selected($provinceSlug === $province->slug)>{{ $province->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="md:col-span-3">
                     <label for="category" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1">Kategori</label>
                     <select id="category" name="category" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none">
                         <option value="">Semua Kategori</option>
                         @foreach ($categories as $category)
-                            <option value="{{ $category->slug }}">{{ $category->name }}</option>
+                            <option value="{{ $category->slug }}" @selected($categorySlug === $category->slug)>{{ $category->name }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="md:col-span-3 flex items-end">
+                <div class="md:col-span-2 flex items-end">
                     <button type="submit" class="w-full rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm px-5 py-2.5 shadow-sm transition cursor-pointer">
                         Cari Wisata
                     </button>
@@ -95,13 +104,39 @@
 </section>
 
 <!-- Destinasi Populer -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+<section id="destinasi-populer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Destinasi Populer</span>
-            <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">Favorit Wisatawan</h2>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-700">
+                {{ $hasFilter ? 'Hasil Filter Destinasi' : 'Destinasi Populer' }}
+            </span>
+            <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900">
+                {{ $hasFilter ? 'Destinasi Sesuai Pilihanmu' : 'Favorit Wisatawan' }}
+            </h2>
         </div>
-        <a href="{{ route('destinations.index') }}" class="text-sm font-semibold text-teal-700 hover:underline">Jelajahi semua &rarr;</a>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <form action="{{ route('home') }}#destinasi-populer" method="GET" class="flex items-center gap-2">
+                @if ($search !== '')
+                    <input type="hidden" name="q" value="{{ $search }}">
+                @endif
+                @if ($categorySlug !== '')
+                    <input type="hidden" name="category" value="{{ $categorySlug }}">
+                @endif
+                <label for="home-province-filter" class="sr-only">Filter Provinsi</label>
+                <select id="home-province-filter" name="province" onchange="this.form.submit()"
+                        class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 focus:border-teal-600 focus:outline-none">
+                    <option value="">Semua Provinsi</option>
+                    @foreach ($provinces as $province)
+                        <option value="{{ $province->slug }}" @selected($provinceSlug === $province->slug)>{{ $province->name }}</option>
+                    @endforeach
+                </select>
+                @if ($hasFilter)
+                    <a href="{{ route('home') }}#destinasi-populer" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100">Reset</a>
+                @endif
+            </form>
+            <a href="{{ route('destinations.index', array_filter(['q' => $search, 'province' => $provinceSlug, 'category' => $categorySlug])) }}" class="text-sm font-semibold text-teal-700 hover:underline">Jelajahi semua &rarr;</a>
+        </div>
     </div>
 
     @if ($featuredDestinations->isNotEmpty())
@@ -112,12 +147,18 @@
         </div>
     @else
         <div class="mt-7">
-            @include('components.empty-state', ['title' => 'Belum Ada Destinasi Populer', 'description' => 'Destinasi wisata akan segera tersedia.'])
+            @include('components.empty-state', [
+                'title' => $hasFilter ? 'Destinasi Tidak Ditemukan' : 'Belum Ada Destinasi Populer',
+                'description' => $hasFilter ? 'Tidak ada destinasi wisata yang cocok dengan filter provinsi atau kata kunci pencarian Anda.' : 'Destinasi wisata akan segera tersedia.',
+                'actionUrl' => $hasFilter ? route('home') : null,
+                'actionText' => $hasFilter ? 'Tampilkan Semua Provinsi' : null,
+            ])
         </div>
     @endif
 </section>
 
 <!-- Rekomendasi Wisata -->
+@if (! $hasFilter || $recommendedDestinations->isNotEmpty())
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -126,12 +167,15 @@
         </div>
     </div>
 
-    <div class="mt-7 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        @foreach ($recommendedDestinations as $destination)
-            @include('components.destination-card', ['destination' => $destination])
-        @endforeach
-    </div>
+    @if ($recommendedDestinations->isNotEmpty())
+        <div class="mt-7 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach ($recommendedDestinations as $destination)
+                @include('components.destination-card', ['destination' => $destination])
+            @endforeach
+        </div>
+    @endif
 </section>
+@endif
 
 <!-- Keunggulan WisataKita -->
 <section id="keunggulan" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">

@@ -8,6 +8,7 @@ use App\Http\Requests\Destination\UpdateDestinationRequest;
 use App\Models\Category;
 use App\Models\Destination;
 use App\Models\DestinationImage;
+use App\Models\Province;
 use App\Models\User;
 use App\Services\DestinationService;
 use Illuminate\Http\RedirectResponse;
@@ -24,27 +25,33 @@ class DestinationController extends Controller
     {
         $search = trim((string) $request->string('q'));
         $categoryId = $request->integer('category_id');
+        $provinceId = $request->integer('province_id');
 
         $destinations = Destination::query()
-            ->with(['category'])
+            ->with(['category', 'province'])
             ->withCount('bookings')
-            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%")
-                ->orWhere('location', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($q) => $q->where(function ($sub) use ($search) {
+                $sub->where('name', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%");
+            }))
             ->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))
+            ->when($provinceId, fn ($q) => $q->where('province_id', $provinceId))
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
         $categories = Category::query()->orderBy('name')->get();
+        $provinces = Province::query()->orderBy('id')->get();
 
-        return view('admin.destinations.index', compact('destinations', 'categories', 'search', 'categoryId'));
+        return view('admin.destinations.index', compact('destinations', 'categories', 'provinces', 'search', 'categoryId', 'provinceId'));
     }
 
     public function create(): View
     {
         $categories = Category::query()->active()->orderBy('name')->get();
+        $provinces = Province::query()->active()->orderBy('id')->get();
 
-        return view('admin.destinations.create', compact('categories'));
+        return view('admin.destinations.create', compact('categories', 'provinces'));
     }
 
     public function store(StoreDestinationRequest $request): RedirectResponse
@@ -65,8 +72,12 @@ class DestinationController extends Controller
     {
         $destination->load('images');
         $categories = Category::query()->active()->orderBy('name')->get();
+        $provinces = Province::query()
+            ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $destination->province_id))
+            ->orderBy('id')
+            ->get();
 
-        return view('admin.destinations.edit', compact('destination', 'categories'));
+        return view('admin.destinations.edit', compact('destination', 'categories', 'provinces'));
     }
 
     public function update(UpdateDestinationRequest $request, Destination $destination): RedirectResponse

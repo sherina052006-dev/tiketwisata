@@ -33,7 +33,17 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+                <label for="province_id" class="block text-sm font-semibold text-slate-700">Provinsi *</label>
+                <select id="province_id" name="province_id" required class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-teal-600 focus:outline-none">
+                    <option value="">-- Pilih Provinsi --</option>
+                    @foreach ($provinces as $prov)
+                        <option value="{{ $prov->id }}" @selected(old('province_id') == $prov->id)>{{ $prov->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             <div>
                 <label for="location" class="block text-sm font-semibold text-slate-700">Kota / Lokasi *</label>
                 <input type="text" id="location" name="location" value="{{ old('location') }}" required

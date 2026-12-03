@@ -54,6 +54,8 @@
         <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto text-sm">
             @if ($user->hasRole('admin'))
                 @include('layouts.partials.sidebar-admin')
+            @elseif ($user->hasRole('pengelola'))
+                @include('layouts.partials.sidebar-pengelola')
             @elseif ($user->hasRole('petugas'))
                 @include('layouts.partials.sidebar-petugas')
             @else

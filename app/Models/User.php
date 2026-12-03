@@ -76,6 +76,7 @@ class User extends Authenticatable
     {
         return match (true) {
             $this->hasRole('admin') => 'admin.dashboard',
+            $this->hasRole('pengelola') => 'pengelola.dashboard',
             $this->hasRole('petugas') => 'petugas.dashboard',
             $this->hasRole('pelanggan') => 'pelanggan.dashboard',
             default => 'home',
@@ -91,6 +92,7 @@ class User extends Authenticatable
     {
         return match ($this->primaryRoleName()) {
             'admin' => 'Administrator',
+            'pengelola' => 'Pengelola Wisata',
             'petugas' => 'Petugas Tiket',
             'pelanggan' => 'Pelanggan',
             default => 'Pengguna',

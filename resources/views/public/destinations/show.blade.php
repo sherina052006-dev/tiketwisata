@@ -38,6 +38,9 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">{{ $destination->category?->name }}</span>
+                        @if ($destination->province)
+                            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">{{ $destination->province->name }}</span>
+                        @endif
                         @if ($destination->opening_hours)
                             <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">Jam Buka: {{ $destination->opening_hours }}</span>
                         @endif

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DestinationController as AdminDestinationController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\ProvinceController as AdminProvinceController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
@@ -80,6 +81,23 @@ Route::middleware(['auth', 'active', 'role:petugas'])
         Route::get('/riwayat', [PetugasValidationController::class, 'history'])->name('history');
     });
 
+// Panel Pengelola Wisata
+Route::middleware(['auth', 'active', 'role:pengelola'])
+    ->prefix('pengelola')
+    ->name('pengelola.')
+    ->group(function () {
+        Route::get('/dashboard', [PengelolaDashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('wisata', PengelolaDestinationController::class)
+            ->names('destinations')
+            ->parameters(['wisata' => 'destination'])
+            ->except(['show']);
+        Route::delete('/wisata/{destination}/galeri/{image}', [PengelolaDestinationController::class, 'deleteImage'])->name('destinations.images.destroy');
+
+        Route::get('/pemesanan', [PengelolaBookingController::class, 'index'])->name('bookings.index');
+        Route::get('/pemesanan/{booking:booking_code}', [PengelolaBookingController::class, 'show'])->name('bookings.show');
+    });
+
 // Panel Admin
 Route::middleware(['auth', 'active', 'role:admin'])
     ->prefix('admin')
@@ -99,6 +117,11 @@ Route::middleware(['auth', 'active', 'role:admin'])
             ->names('categories')
             ->parameters(['kategori' => 'category'])
             ->except(['show']);
+
+        Route::resource('provinsi', AdminProvinceController::class)
+            ->names('provinces')
+            ->parameters(['provinsi' => 'province'])
+            ->only(['index', 'edit', 'update']);
 
         Route::resource('wisata', AdminDestinationController::class)
             ->names('destinations')

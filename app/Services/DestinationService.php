@@ -29,6 +29,7 @@ class DestinationService
 
             $destination = Destination::create([
                 'category_id' => $data['category_id'],
+                'province_id' => $data['province_id'],
                 'manager_id' => $forcedManagerId ?? ($data['manager_id'] ?? null),
                 'name' => $data['name'],
                 'slug' => $this->generateUniqueSlug($data['name']),
@@ -55,6 +56,7 @@ class DestinationService
         return DB::transaction(function () use ($destination, $data, $mainImage, $galleryFiles, $allowManagerAndFeatured) {
             $payload = [
                 'category_id' => $data['category_id'],
+                'province_id' => $data['province_id'],
                 'name' => $data['name'],
                 'location' => $data['location'],
                 'address' => $data['address'] ?? null,
