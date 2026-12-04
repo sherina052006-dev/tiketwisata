@@ -10,7 +10,7 @@
 
         <form action="{{ route('destinations.index') }}" method="GET" class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
             <div class="lg:col-span-3">
-                <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama destinasi atau kota..."
+                <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama destinasi Wisata..."
                        class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none">
             </div>
             <div class="lg:col-span-3">

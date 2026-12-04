@@ -171,10 +171,10 @@ class HomeController extends Controller
     ): void {
         if ($search !== '') {
             $query->where(function (Builder $q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhereHas('province', fn (Builder $pq) => $pq->where('name', 'like', "%{$search}%"));
+                $q->whereLike('name', "%{$search}%", caseSensitive: false)
+                    ->orWhereLike('location', "%{$search}%", caseSensitive: false)
+                    ->orWhereLike('description', "%{$search}%", caseSensitive: false)
+                    ->orWhereHas('province', fn (Builder $pq) => $pq->whereLike('name', "%{$search}%", caseSensitive: false));
             });
         }
 

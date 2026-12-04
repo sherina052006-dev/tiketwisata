@@ -31,8 +31,9 @@ class DestinationController extends Controller
             ->withCount('bookings')
             ->where('manager_id', $request->user()->id)
             ->when($search !== '', fn ($q) => $q->where(function ($sub) use ($search) {
-                $sub->where('name', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%");
+                $sub->whereLike('name', "%{$search}%", caseSensitive: false)
+                    ->orWhereLike('location', "%{$search}%", caseSensitive: false)
+                    ->orWhereHas('province', fn ($pq) => $pq->whereLike('name', "%{$search}%", caseSensitive: false));
             }))
             ->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))
             ->when($provinceId, fn ($q) => $q->where('province_id', $provinceId))
