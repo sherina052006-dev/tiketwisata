@@ -29,7 +29,7 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <div class="md:col-span-4">
                     <label for="q" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1">Cari Destinasi</label>
-                    <input type="text" id="q" name="q" value="{{ $search }}" placeholder="Nama wisata, kota, atau daerah..."
+                    <input type="text" id="q" name="q" value="{{ $search }}" placeholder="Nama destinasi wisata..."
                            class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none">
                 </div>
                 <div class="md:col-span-3">
